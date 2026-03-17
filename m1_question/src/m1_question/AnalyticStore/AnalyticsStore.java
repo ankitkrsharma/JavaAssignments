@@ -1,4 +1,4 @@
-package m1_question;
+package m1_question.AnalyticStore;
 
 import java.util.LinkedList;
 import java.util.Queue;

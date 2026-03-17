@@ -1,4 +1,4 @@
-package m1_question;
+package m1_question.AnalyticStore;
 
 public enum ActionEnum {
     LOGIN,
