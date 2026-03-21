@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>User API Tester</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(120deg,#667eea,#764ba2);
+    margin:0;
+}
+
+.container{
+    width:430px;
+    margin:40px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+    color:#333;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border:none;
+    border-radius:6px;
+    background:#667eea;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#4b5bdc;
+}
+
+.output{
+    margin-top:15px;
+    background:#f4f4f4;
+    padding:10px;
+    border-radius:6px;
+    height:150px;
+    overflow:auto;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>User API Tester</h2>
+
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input id="email" placeholder="Email">
+<input id="password" placeholder="Password">
+
+<button onclick="addUser()">Add User</button>
+
+<input id="userid" placeholder="User ID for Get/Delete">
+
+<button onclick="getUser()">Get User By ID</button>
+<button onclick="deleteUser()">Delete User</button>
+<button onclick="getAll()">Get All Users</button>
+
+<hr>
+
+<h3>Login</h3>
+
+<input id="loginEmail" placeholder="Login Email">
+<input id="loginPassword" placeholder="Login Password">
+
+<button onclick="login()">Login</button>
+
+<div class="output" id="output"></div>
+</div>
+
+<script>
+
+const BASE = "http://localhost:8085";
+function show(data){
+    try{
+        const obj = JSON.parse(data);
+
+        if(Array.isArray(obj)){
+            let text = "";
+            obj.forEach(u=>{
+                text += "ID: " + u.id + "\n";
+                text += "Name: " + u.name + "\n";
+                text += "Email: " + u.email + "\n";
+                text += "Phone: " + u.phoneNumber + "\n";
+                text += "Password: " + u.password + "\n";
+                text += "-------------------------\n";
+            });
+            document.getElementById("output").innerText = text;
+        }
+        else{
+            document.getElementById("output").innerText =
+                "ID: " + obj.id + "\n" +
+                "Name: " + obj.name + "\n" +
+                "Email: " + obj.email + "\n" +
+                "Phone: " + obj.phoneNumber + "\n" +
+                "Password: " + obj.password;
+        }
+    }
+    catch{
+        document.getElementById("output").innerText = data;
+    }
+}
+function handle(res){
+    return res.text().then(t=>{
+        if(!res.ok) throw new Error(t);
+        return t;
+    });
+}
+
+function addUser(){
+    fetch(BASE+"/add",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+            name: document.getElementById("name").value,
+            phoneNumber: document.getElementById("phone").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+        })
+    })
+    .then(handle)
+    .then(show)
+    .catch(e=>show(e.message));
+}
+
+function getUser(){
+    fetch(BASE+"/get-user-by-id/"+userid.value)
+    .then(handle)
+    .then(show)
+    .catch(e=>show(e.message));
+}
+
+function deleteUser(){
+    fetch(BASE+"/delete-user/"+userid.value,{method:"DELETE"})
+    .then(handle)
+    .then(show)
+    .catch(e=>show(e.message));
+}
+
+function getAll(){
+    fetch(BASE+"/get-all-user")
+    .then(r=>r.text())
+    .then(show);
+}
+
+function login(){
+    fetch(BASE+"/login?email="+loginEmail.value+"&password="+loginPassword.value,{
+        method:"POST"
+    })
+    .then(handle)
+    .then(show)
+    .catch(e=>show(e.message));
+}
+
+</script>
+
+</body>
+</html>
